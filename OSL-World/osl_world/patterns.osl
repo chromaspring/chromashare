@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: 2026 Chromaspring
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Same directional phase fields as the native groups in patterns.py.
+shader osl_world_patterns(
+    vector Direction = vector(0,1,0), float Repeats = 5,
+    float Twist = 0, float Warp = 0.5, float Phase = 0, int Pattern = 0,
+    output float Cycle = 0)
+{
+    float x = Direction[0], y = Direction[1], z = Direction[2];
+    float n = max(1.0, floor(Repeats + 0.5));
+    float a = atan2(z, x);
+    float r = acos(clamp(y, -1.0, 1.0));
+    float f;
+    if (Pattern == 0)
+        f = n*a/(2*M_PI) + Twist*r + .28*Warp*sin(3*a - 7*r);
+    else if (Pattern == 1)
+        f = n*.76*z + .63*Warp*sin(2*x*n + Twist*sin(4*z + 2*y)) + .23*cos(5*y + 5*x);
+    else if (Pattern == 2)
+        f = 2.1*r + .62*Warp*cos(n*a + Twist*sin(4*r)) + .16*cos(12*r - n*a);
+    else if (Pattern == 3) {
+        f = .45*sin(2*n*x + Twist*sin(5*z)) + .38*cos(2*n*z + 2*Warp*sin(6*y + 3*x));
+        f += .32*Warp*sin(3*n*(x+y) - 2*sin(5*z));
+    }
+    else if (Pattern == 4) {
+        float fold = abs(sin(.5*n*a));
+        f = abs(2.6*r - fold*(.5+Warp)) + .18*cos(13*r + 4*fold*Twist);
+    }
+    else
+        f = .64*n*r + .38*Warp*sin(5*a + 3*r) + .18*cos(7*r + Twist*sin(3*a));
+    f += Phase;
+    Cycle = f - floor(f);
+}

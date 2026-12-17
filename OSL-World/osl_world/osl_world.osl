@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Chromaspring
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Tangent-plane projections of softboxes and sky discs.
+color panel_light(vector d, vector f, vector u, vector v,
+                  float edge, float roundness, color tint)
+{
+    float x = dot(d, u);
+    float y = dot(d, v);
+    float r = mix(max(abs(x), abs(y)), sqrt(x*x + y*y), roundness);
+    return tint * smoothstep(0.0, edge, dot(d, f) - r);
+}
+
+shader osl_world(
+    vector Direction = vector(0,0,1),
+    color Sky = color(0.25), color Horizon = color(0.5),
+    color Ground = color(0.1), float Slope = 1, float Roundness = 0,
+    vector Forward1 = 0, vector AxisU1 = 0, vector AxisV1 = 0,
+    float Edge1 = 0.1, color Tint1 = 0,
+    vector Forward2 = 0, vector AxisU2 = 0, vector AxisV2 = 0,
+    float Edge2 = 0.1, color Tint2 = 0,
+    vector Forward3 = 0, vector AxisU3 = 0, vector AxisV3 = 0,
+    float Edge3 = 0.1, color Tint3 = 0,
+    vector Forward4 = 0, vector AxisU4 = 0, vector AxisV4 = 0,
+    float Edge4 = 0.1, color Tint4 = 0,
+    output color Lighting = 0,
+    output color Backdrop = 0)
+{
+    float h = Direction[2] * Slope;
+    Backdrop = mix(Horizon, h > 0 ? Sky : Ground, min(abs(h), 1.0));
+    Lighting = Backdrop
+        + panel_light(Direction, Forward1, AxisU1, AxisV1, Edge1, Roundness, Tint1)
+        + panel_light(Direction, Forward2, AxisU2, AxisV2, Edge2, Roundness, Tint2)
+        + panel_light(Direction, Forward3, AxisU3, AxisV3, Edge3, Roundness, Tint3)
+        + panel_light(Direction, Forward4, AxisU4, AxisV4, Edge4, Roundness, Tint4);
+}

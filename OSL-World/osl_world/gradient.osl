@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: 2026 Chromaspring
+// SPDX-License-Identifier: GPL-3.0-or-later
+shader osl_world_gradient(
+    vector Direction = vector(0, 0, 1),
+    color Top = 1, color Middle = 0.5, color Base = 0,
+    float Contrast = 1, float Tilt = 0, float RampType = 0, float Shape = 0,
+    float Cycles = 1, output color Gradient = 0)
+{
+    float a = radians(Tilt);
+    float h = dot(Direction, vector(sin(a), 0, cos(a)));
+    if (Shape > 1.5)
+        h = atan2(Direction[1], Direction[0]*cos(a) - Direction[2]*sin(a)) / M_PI;
+    else if (Shape > 0.5)
+        h = asin(clamp(h, -1.0, 1.0)) * (2 / M_PI);
+
+    float phase = (h + 1.0) * Cycles;
+    h = 1.0 - abs(phase - 4.0 * floor(phase * 0.25) - 2.0);
+    float t = min(1.0, abs(h) * max(0.01, Contrast));
+    if (RampType > 2.5)
+        t = t > 0.5 ? 1.0 : 0.0;
+    else if (RampType > 1.5)
+        t = t*t*t * (t*(t*6 - 15) + 10);
+    else if (RampType <= 0.5)
+        t = smoothstep(0, 1, t);
+    Gradient = mix(Middle, h > 0 ? Top : Base, t);
+}

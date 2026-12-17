@@ -1,0 +1,10 @@
+schema_version = "1.0.0"
+id = "osl_world"
+version = "1.6.0"
+name = "OSL World"
+tagline = "Blend 60 procedural lighting presets with native nodes or OSL"
+maintainer = "Chromaspring"
+type = "add-on"
+tags = ["Lighting", "Render"]
+blender_version_min = "5.0.0"
+license = ["SPDX:GPL-3.0-or-later"]
